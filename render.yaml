@@ -13,9 +13,13 @@ services:
         value: admin@dramatrace.local
 
   # Web 前端：免费静态站，手机浏览器直接打开
+  # 项目用 pnpm + pnpm-lock.yaml，CI 也是 pnpm 11 + Node 22，npm install 在 Render 上会报 Cannot read properties of null (reading 'matches')
   - type: web
     name: dramatrace-web
     runtime: static
     rootDir: apps/web
-    buildCommand: npm install --no-audit --no-fund && npm run build
+    buildCommand: npm install -g pnpm@11 && pnpm install --frozen-lockfile && pnpm run build
     staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
