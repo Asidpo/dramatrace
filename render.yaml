@@ -2,7 +2,7 @@ services:
   # PocketBase 后端：Docker 免费 Web 服务，演示用，无持久盘，重启后数据会丢
   - type: web
     name: dramatrace-pb
-    env: docker
+    runtime: docker
     plan: free
     region: singapore
     dockerfilePath: infra/pocketbase/Dockerfile
@@ -13,11 +13,9 @@ services:
         value: admin@dramatrace.local
 
   # Web 前端：免费静态站，手机浏览器直接打开
-  - type: static_site
+  - type: web
     name: dramatrace-web
-    env: static
-    plan: free
-    region: singapore
+    runtime: static
     rootDir: apps/web
     buildCommand: npm install --no-audit --no-fund && npm run build
     staticPublishPath: dist
