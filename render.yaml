@@ -13,7 +13,7 @@ services:
         value: admin@dramatrace.local
 
   # Web 前端：免费静态站，手机浏览器直接打开
-  - type: static
+  - type: static_site
     name: dramatrace-web
     env: static
     plan: free
