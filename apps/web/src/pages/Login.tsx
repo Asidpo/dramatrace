@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { login } from '../lib/api'
+import { login, register } from '../lib/api'
 import { reconfigure } from '../lib/pb'
 import { getSettings, saveSettings } from '../lib/settings'
 
@@ -10,6 +10,7 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
   const [password, setPassword] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [mode, setMode] = useState<'login' | 'register'>('login')
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -18,7 +19,8 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
     try {
       saveSettings(settings)
       reconfigure()
-      await login(email.trim(), password)
+      if (mode === 'register') await register(email.trim(), password)
+      else await login(email.trim(), password)
       onLogin()
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e))
@@ -39,7 +41,7 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
           value={settings.serverUrl}
           onChange={(e) => setSettings({ ...settings, serverUrl: e.target.value.trim() })}
         />
-        <label>管理员邮箱</label>
+        <label>邮箱</label>
         <input
           type="email"
           required
@@ -57,13 +59,27 @@ export default function Login({ onLogin }: { onLogin: () => void }) {
         />
         <div style={{ marginTop: 18 }}>
           <button type="submit" disabled={busy} style={{ width: '100%' }}>
-            {busy ? '登录中…' : '登录'}
+            {busy ? '处理中…' : mode === 'register' ? '注册并登录' : '登录'}
           </button>
         </div>
       </form>
       {err && <p className="error">{err}</p>}
       <p className="muted" style={{ marginTop: 16 }}>
-        提示：登录账号即自托管服务的超级管理员账号，与手机端共用。
+        {mode === 'login' ? (
+          <>
+            普通用户和超级管理员都可登录。还没有普通账号？
+            <button className="ghost" type="button" onClick={() => setMode('register')}>
+              注册
+            </button>
+          </>
+        ) : (
+          <>
+            注册的是普通用户账号，数据按账号隔离。
+            <button className="ghost" type="button" onClick={() => setMode('login')}>
+              返回登录
+            </button>
+          </>
+        )}
       </p>
     </div>
   )

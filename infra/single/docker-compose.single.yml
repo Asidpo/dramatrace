@@ -1,0 +1,27 @@
+# 单容器部署：cd infra/single && docker compose -f docker-compose.single.yml up -d
+# 访问 http://<服务器IP>:8090 （前端与 API 同源，设置里服务器地址留空）
+services:
+  dramatrace:
+    build:
+      context: ../..
+      dockerfile: infra/single/Dockerfile
+    image: dramatrace:latest
+    container_name: dramatrace
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      - PB_ADMIN_EMAIL=${PB_ADMIN_EMAIL:-}
+      - PB_ADMIN_PASSWORD=${PB_ADMIN_PASSWORD:-}
+      - DRAMATRACE_WEBHOOK_TOKEN=${DRAMATRACE_WEBHOOK_TOKEN:-}
+      - DRAMATRACE_NOTIFY_WEBHOOK_URL=${DRAMATRACE_NOTIFY_WEBHOOK_URL:-}
+      - DRAMATRACE_WEBHOOK_OWNER_ID=${DRAMATRACE_WEBHOOK_OWNER_ID:-}
+    volumes:
+      - dramatrace_data:/pb/pb_data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  dramatrace_data:

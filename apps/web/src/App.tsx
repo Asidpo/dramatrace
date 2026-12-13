@@ -6,12 +6,14 @@ import Library from './pages/Library'
 import ShowDetail from './pages/ShowDetail'
 import Pending from './pages/Pending'
 import Settings from './pages/Settings'
+import Stats from './pages/Stats'
 
 function Nav() {
   const loc = useLocation()
   const items = [
     { to: '/', label: '追剧' },
     { to: '/pending', label: '待审核' },
+    { to: '/stats', label: '统计' },
     { to: '/settings', label: '设置' },
   ]
   return (
@@ -58,6 +60,7 @@ export default function App() {
         <Route path="/" element={<Library />} />
         <Route path="/show/:id" element={<ShowDetail />} />
         <Route path="/pending" element={<Pending />} />
+        <Route path="/stats" element={<Stats />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
