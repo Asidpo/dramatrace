@@ -7,6 +7,10 @@ export interface Settings {
   tmdbBaseUrl: string
   /** 截图 OCR 服务地址（可选，Phase 4） */
   ocrUrl: string
+  /** 通用通知 webhook（ntfy/Telegram 机器人网关/自建服务均可），留空不通知 */
+  notifyWebhookUrl: string
+  notifyOnPending: boolean
+  notifyOnNewEpisode: boolean
 }
 
 const KEY = 'dramatrace_settings'
@@ -22,6 +26,9 @@ export const DEFAULT_SETTINGS: Settings = {
   tmdbKey: '',
   tmdbBaseUrl: 'https://api.themoviedb.org',
   ocrUrl: '',
+  notifyWebhookUrl: '',
+  notifyOnPending: false,
+  notifyOnNewEpisode: false,
 }
 
 export function getSettings(): Settings {

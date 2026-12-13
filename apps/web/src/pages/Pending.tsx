@@ -90,7 +90,37 @@ export default function Pending() {
       </p>
       {msg && <p className="error">{msg}</p>}
 
-      {!items.length && !msg && <p className="muted">没有待审核记录。</p>}
+      {items.length > 1 && (
+        <div className="row" style={{ marginBottom: 12 }}>
+          <button
+            className="secondary"
+            disabled={!!busyId}
+            onClick={() => void (async () => {
+              for (const r of items.filter((x) => x.show)) await act(r, 'merged')
+            })()}
+          >
+            全部合并确认（{items.filter((x) => x.show).length}）
+          </button>
+          <button
+            className="ghost"
+            disabled={!!busyId}
+            onClick={() => void (async () => {
+              for (const r of items) await act(r, 'ignored')
+            })()}
+          >
+            全部忽略
+          </button>
+        </div>
+      )}
+      {!items.length && !msg && (
+        <div className="card">
+          <p style={{ marginTop: 0 }}>没有待审核记录。</p>
+          <p className="muted">
+            截图 OCR、Jellyfin/Plex/Emby webhook、Trakt/CSV 导入产生的记录会先到这里，
+            人工确认后才写入进度，避免自动记录覆盖手动数据。
+          </p>
+        </div>
+      )}
 
       {items.map((r) => {
         const parsed = (r.parsed ?? {}) as Record<string, unknown>
@@ -98,7 +128,7 @@ export default function Pending() {
         return (
           <div key={r.id} className="card">
             <div className="row between">
-              <strong>{r.expand?.show?.name ?? '未匹配到剧集'}</strong>
+              <strong>{r.expand?.show?.name ?? (typeof parsed.title === 'string' ? parsed.title : '未匹配到剧集')}</strong>
               <span className="badge auto">{r.source_plugin}</span>
             </div>
             <div className="muted" style={{ margin: '6px 0' }}>
